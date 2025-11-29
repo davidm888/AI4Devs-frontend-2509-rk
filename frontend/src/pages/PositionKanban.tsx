@@ -41,8 +41,27 @@ const PositionKanban: React.FC = () => {
                 if (!flowResponse.ok) throw new Error('Failed to fetch interview flow');
                 const flowData = await flowResponse.json();
 
-                setPositionName(flowData.positionName);
-                const steps: InterviewStep[] = flowData.interviewFlow.interviewSteps.sort((a: InterviewStep, b: InterviewStep) => a.orderIndex - b.orderIndex);
+                // The backend returns: {interviewFlow: {positionName, interviewFlow: {...}}}
+                // Validate the response structure
+                if (!flowData || !flowData.interviewFlow) {
+                    throw new Error('Invalid interview flow data structure');
+                }
+
+                const data = flowData.interviewFlow;
+                setPositionName(data.positionName);
+
+                if (!data.interviewFlow || !Array.isArray(data.interviewFlow.interviewSteps)) {
+                    throw new Error('Invalid interview steps data');
+                }
+
+                // Handle empty interview steps
+                if (data.interviewFlow.interviewSteps.length === 0) {
+                    setError('Esta posición no tiene pasos de entrevista configurados');
+                    setLoading(false);
+                    return;
+                }
+
+                const steps: InterviewStep[] = data.interviewFlow.interviewSteps.sort((a: InterviewStep, b: InterviewStep) => a.orderIndex - b.orderIndex);
 
                 // Fetch Candidates
                 const candidatesResponse = await fetch(`http://localhost:3010/position/${id}/candidates`);

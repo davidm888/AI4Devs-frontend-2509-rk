@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import Positions from './components/Positions';
 import PositionKanban from './pages/PositionKanban';
 
 function App() {
@@ -8,9 +9,9 @@ function App() {
     <Router>
       <div className="App">
         <Routes>
+          <Route path="/positions" element={<Positions />} />
           <Route path="/positions/:id" element={<PositionKanban />} />
-          <Route path="/" element={<Navigate to="/positions/1" replace />} />
-          {/* Redirecting to /positions/1 for demo purposes since we don't have a home page yet */}
+          <Route path="/" element={<Navigate to="/positions" replace />} />
         </Routes>
       </div>
     </Router>
